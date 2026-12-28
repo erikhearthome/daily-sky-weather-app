@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Header from '@/components/Header';
 import SearchBar from '@/components/SearchBar';
 import CurrentCard from '@/components/CurrentCard';
@@ -19,17 +18,12 @@ export default function App() {
     weather,
     status,
     errorMessage,
+    locating,
     searchAndLoad,
-    useMyLocation,
+    detectLocation,
+    retry,
     refresh,
   } = useWeather(unit);
-  const [locating, setLocating] = useState(false);
-
-  const handleUseMyLocation = () => {
-    setLocating(true);
-    useMyLocation();
-    window.setTimeout(() => setLocating(false), 1200);
-  };
 
   const handleSelect = (selected: GeoPlace) => {
     void searchAndLoad(selected.name);
@@ -55,7 +49,7 @@ export default function App() {
 
         <SearchBar
           onSelect={handleSelect}
-          onUseMyLocation={handleUseMyLocation}
+          onUseMyLocation={detectLocation}
           locating={locating}
           disabled={status === 'loading'}
         />
@@ -63,21 +57,11 @@ export default function App() {
         {status === 'loading' && <LoadingState />}
 
         {status === 'error' && errorMessage && (
-          <ErrorState
-            message={errorMessage}
-            onRetry={() => {
-              if (place) {
-                void searchAndLoad(place.name);
-              }
-            }}
-          />
+          <ErrorState message={errorMessage} onRetry={retry} />
         )}
 
         {status === 'idle' && !showWeather && (
-          <EmptyState
-            onUseMyLocation={handleUseMyLocation}
-            locating={locating}
-          />
+          <EmptyState onUseMyLocation={detectLocation} locating={locating} />
         )}
 
         {showWeather && status !== 'loading' && status !== 'error' && (
